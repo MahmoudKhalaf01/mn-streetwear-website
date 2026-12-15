@@ -1,0 +1,778 @@
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Manrope:wght@400;500;700&display=swap");
+
+/* =====================================================================
+   MN STREETWEAR - style.css
+
+   TABLE OF CONTENTS (search for the number, e.g. "[3]")
+   [1] BASE        colors, fonts, reset
+   [2] COMMON      parts that appear on EVERY page: header, buttons, footer, page title
+   [3] HOME        index.html
+   [4] PRODUCTS    products.html  (+ the product cards that Home and Categories reuse)
+   [5] CATEGORIES  tracksuits / hoodies / jackets / pants / caps .html
+   [6] ABOUT       about.html     (+ the dark strip at the bottom of Home)
+   [7] CONTACT     contact.html   (+ the form fields that Cart reuses)
+   [8] CART        cart.html
+
+   Tip: to change a color for the whole site, edit it in [1] only.
+   ===================================================================== */
+
+
+
+/* =====================================================================
+   [1] BASE  (all pages)
+   ===================================================================== */
+
+:root {
+  /* Brand colors (from the logo) */
+  --ink: #0B0B0B;          /* black */
+  --wine: #800020;         /* burgundy */
+  --wine-deep: #4A0A12;    /* dark burgundy */
+  --cream: #F4F1EA;        /* page background */
+  --bone: #DDD6C8;         /* borders / dividers */
+  --char: #3F3C38;         /* secondary text */
+
+  /* Extra colors */
+  --card: #FBF9F4;         /* cards, inputs */
+  --stone: #8A857B;        /* grey */
+  --sand: #CBBFA6;         /* beige */
+  --ink-soft: #1C1A19;     /* dark surface */
+  --line-dark: #3A3532;    /* dividers on dark */
+  --text-on-dark: #E3DDD0; /* text on dark */
+  --muted-on-dark: #B7AFA1;/* small text on dark */
+
+  /* Fonts */
+  --display: "Archivo", "Arial Black", Impact, sans-serif;
+  --body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Sizes */
+  --header-h: 72px;
+  --page: min(1200px, 92vw);   /* width of the page content */
+
+  /* Shortcuts used in many places */
+  --border: 2px solid var(--ink);
+  --ease: cubic-bezier(.16, 1, .3, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 12px);
+}
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+img, video { display: block; max-width: 100%; }
+a { color: inherit; }
+p { margin: 0; }
+ul { list-style: none; margin: 0; padding: 0; }
+
+h1, h2, h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-stretch: 118%;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+:focus-visible { outline: 3px solid var(--wine); outline-offset: 3px; }
+
+/* Hidden but still readable by screen readers / used for CSS switches */
+.sr-only { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+/* Users who turn off animations on their device */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; }
+}
+
+/* =====================================================================
+   [2] COMMON  (on every page)
+   ===================================================================== */
+
+/* ---------- Stitch line (black / burgundy dashes) ---------- */
+.stitch {
+  height: 5px;
+  background: linear-gradient(90deg, var(--ink) 50%, var(--wine) 50%);
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 22px, transparent 22px 32px);
+          mask: repeating-linear-gradient(90deg, #000 0 22px, transparent 22px 32px);
+}
+
+/* ---------- Header + menu ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 max(4vw, (100vw - 1200px) / 2);
+  background: var(--ink);
+  color: var(--cream);
+  border-bottom: 3px solid var(--wine);
+}
+
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.brand-name { font-family: var(--display); font-stretch: 118%; font-weight: 800; font-size: 1.1rem; }
+
+/* Menu links */
+.nav { display: flex; align-items: center; gap: 6px; }
+.nav a {
+  position: relative;
+  padding: 10px 14px;
+  font-size: .95rem;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--cream);
+}
+/* Burgundy line under a link (hover + current page) */
+.nav a::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 4px;
+  height: 3px;
+  background: var(--wine);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .25s;
+}
+.nav a:hover::after,
+.nav a[aria-current="page"]::after { transform: scaleX(1); }
+
+/* Cart icon (round button) */
+.nav .nav-cart {
+  width: 46px;
+  height: 46px;
+  margin-left: 10px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: var(--wine);
+  border-radius: 50%;
+  transition: background .3s, color .3s, transform .3s;
+}
+.nav .nav-cart::after { display: none; }
+.nav .nav-cart:hover { background: var(--cream); color: var(--ink); transform: scale(1.08) rotate(-6deg); }
+.cart-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Burger button (mobile only) */
+.burger { display: none; position: relative; width: 46px; height: 46px; cursor: pointer; }
+.burger span,
+.burger span::before,
+.burger span::after {
+  content: "";
+  position: absolute;
+  left: 11px;
+  right: 11px;
+  height: 3px;
+  background: var(--cream);
+  transition: transform .25s, opacity .25s;
+}
+.burger span { top: 22px; }
+.burger span::before { left: 0; right: 0; top: -8px; }
+.burger span::after  { left: 0; right: 0; top: 8px; }
+/* Burger turns into an X when the menu is open */
+#nav-toggle:checked ~ .site-header .burger span { background: transparent; }
+#nav-toggle:checked ~ .site-header .burger span::before { transform: translateY(8px) rotate(45deg); }
+#nav-toggle:checked ~ .site-header .burger span::after  { transform: translateY(-8px) rotate(-45deg); }
+#nav-toggle:focus-visible ~ .site-header .burger { outline: 3px solid var(--wine); }
+
+/* Products sub-menu (drops down under the header) */
+.nav-item { display: flex; align-items: center; }
+.nav a.has-sub { display: inline-flex; align-items: center; gap: 8px; }
+.nav a.has-sub::before {              /* small arrow */
+  content: "";
+  order: 2;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform .25s;
+}
+.nav-item:hover a.has-sub::before,
+.nav-item:focus-within a.has-sub::before { transform: translateY(1px) rotate(225deg); }
+
+.subnav {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 99;
+  background: var(--wine-deep);
+  border-bottom: 3px solid var(--wine);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px);
+  transition: opacity .25s, transform .25s, visibility .25s;
+}
+.nav-item:hover .subnav,
+.nav-item:focus-within .subnav { opacity: 1; visibility: visible; transform: none; }
+.subnav-inner { width: var(--page); margin: 0 auto; padding: 8px 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.nav .subnav a { padding: 10px 16px; font-size: .88rem; color: var(--cream); }
+.nav .subnav a::after { left: 16px; right: 16px; background: var(--cream); }
+
+/* Header on phones / tablets */
+@media (max-width: 900px) {
+  .burger { display: block; }
+
+  .nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    background: var(--ink);
+    border-bottom: 3px solid var(--wine);
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .35s ease;
+  }
+  #nav-toggle:checked ~ .site-header .nav { max-height: 640px; }
+
+  .nav a { padding: 16px 4vw; border-top: 1px solid var(--line-dark); }
+  .nav a::after { display: none; }
+  .nav-item { display: block; }
+  .nav a.has-sub::before { display: none; }
+
+  /* Sub-menu is always open inside the mobile menu */
+  .subnav { position: static; opacity: 1; visibility: visible; transform: none; border-bottom: 0; background: var(--wine-deep); }
+  .subnav-inner { width: auto; display: block; padding: 0; }
+  .nav .subnav a { display: block; padding: 14px 4vw 14px calc(4vw + 18px); font-size: .9rem; border-top: 1px solid var(--line-dark); }
+
+  /* Cart becomes a full-width row with a text label */
+  .nav .nav-cart { width: auto; height: auto; margin: 0; padding: 16px 4vw; display: flex; align-items: center; gap: 12px; border-radius: 0; background: var(--wine); transform: none; }
+  .nav .nav-cart:hover { transform: none; }
+  .cart-label { position: static; width: auto; height: auto; clip-path: none; }
+}
+@media (max-width: 560px) {
+  .brand-name { font-size: 1rem; }
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-block;
+  padding: 15px 28px;
+  background: var(--ink);
+  color: var(--cream);
+  border: 2px solid var(--ink);
+  font: 800 .95rem var(--body);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .2s, color .2s, border-color .2s, transform .2s;
+}
+.btn:hover { background: var(--wine); border-color: var(--wine); transform: translateY(-2px); }
+
+.btn-ghost { background: transparent; color: var(--ink); }                 /* outline button */
+.btn-ghost:hover {
+    background: var(--wine);
+    color: var(--cream);
+    border-color: var(--wine);
+}
+.btn-sm { padding: 10px 18px; font-size: .85rem; border-radius: 999px; }  /* small round button */
+
+.btn-light { background: var(--cream); color: var(--ink); border-color: var(--cream); }  /* for dark backgrounds */
+.btn-light:hover { background: transparent; color: var(--cream); border-color: var(--cream); }
+
+/* ---------- Footer ---------- */
+.site-footer { margin-top: 110px; padding-bottom: 40px; background: var(--ink); color: var(--cream); }
+.footer-row {
+  width: var(--page);
+  margin: 0 auto;
+  padding: 42px 0 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.footer-brand { color: var(--muted-on-dark); }
+.footer-brand strong { display: block; font-family: var(--display); font-stretch: 118%; font-weight: 900; font-size: 1.4rem; }
+.site-footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
+.site-footer nav a { font-size: .92rem; font-weight: 700; text-decoration: none; }
+.site-footer nav a:hover { color: var(--sand); }
+.copy { width: var(--page); margin: 0 auto; font-size: .85rem; color: var(--muted-on-dark); }
+
+/* ---------- Page title (inner pages: breadcrumb + big title) ---------- */
+.page-head { width: var(--page); margin: 0 auto; padding: 7vh 0 5vh; }
+.page-head h1 { font-size: clamp(2.6rem, 7vw, 5.4rem); font-stretch: 125%; }
+.crumbs { margin-bottom: 18px; font-size: .85rem; font-weight: 700; color: var(--char); }
+.crumbs a { text-decoration: none; color: var(--wine-deep); }
+.crumbs a:hover { text-decoration: underline; }
+.lede { max-width: 56ch; margin-top: 20px; font-size: 1.1rem; color: var(--char); }
+
+/* ---------- Section spacing ---------- */
+.section { width: var(--page); margin: 0 auto; padding: 110px 0 40px; }
+.section.section-tight { padding-top: 56px; }   /* smaller top space on inner pages */
+
+/* =====================================================================
+   [3] HOME  (index.html)
+   ===================================================================== */
+
+/* ---------- Intro animation (video flying in) ---------- */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  perspective: 1400px;
+  background: radial-gradient(ellipse at 50% 40%, var(--ink-soft) 0%, var(--ink) 70%);
+  animation: introOut 8s ease-in-out forwards;
+}
+#skip-intro:checked ~ .intro { display: none; }   /* "Skip intro" button */
+
+.stage {
+  position: relative;
+  width: min(86vw, 1000px);
+  aspect-ratio: 16 / 9;
+  transform-style: preserve-3d;
+  animation: stageFly 8s cubic-bezier(.5, 0, .2, 1) forwards;
+}
+.layer { position: absolute; inset: 0; }
+.layer-wine { background: var(--wine); transform: translate3d(3.5%, 6%, -90px); }
+.layer-line { z-index: 2; border: 3px solid var(--cream); transform: translate3d(-3%, -5%, 70px); pointer-events: none; }
+.frame { position: absolute; inset: 0; background: var(--cream); box-shadow: 0 40px 80px rgba(0, 0, 0, .6); }
+.frame video { width: 100%; height: 100%; object-fit: cover; }
+
+.skip {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  z-index: 5;
+  padding: 10px 18px;
+  border: 2px solid var(--cream);
+  color: var(--cream);
+  font: 700 14px var(--body);
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.skip:hover { background: var(--cream); color: var(--ink); }
+#skip-intro:focus-visible ~ .intro .skip { outline: 3px solid var(--wine); outline-offset: 3px; }
+
+@keyframes stageFly {
+  0%   { transform: rotateX(28deg) rotateY(-55deg) translateZ(-900px); opacity: 0; }
+  16%  { transform: rotateX(8deg)  rotateY(-16deg) translateZ(-60px);  opacity: 1; }
+  80%  { transform: rotateX(-3deg) rotateY(6deg)   translateZ(0);      opacity: 1; }
+  100% { transform: rotateX(0)     rotateY(0)      translateZ(950px);  opacity: 0; }
+}
+@keyframes introOut {
+  0%, 88% { opacity: 1; visibility: visible; }
+  100%    { opacity: 0; visibility: hidden; }
+}
+
+/* ---------- Hero (big title + logo card) ---------- */
+.hero {
+  width: var(--page);
+  min-height: calc(100vh - var(--header-h) - 70px);
+  margin: 0 auto;
+  padding: 7vh 0;
+  display: grid;
+  grid-template-columns: 1.15fr .85fr;
+  align-items: center;
+  gap: 4vw;
+}
+.hero h1 { font-size: clamp(3.2rem, 9vw, 7.6rem); font-stretch: 125%; }
+.hero-copy p { max-width: 46ch; margin-top: 28px; font-size: 1.1rem; color: var(--char); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
+
+.hero-visual { perspective: 1100px; }
+.logo-card {
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--cream);
+  border: 3px solid var(--ink);
+  box-shadow: 22px 22px 0 var(--wine);
+  transform: rotateY(-12deg) rotateX(5deg);
+  transition: transform .5s ease;
+}
+.logo-card:hover { transform: rotateY(0) rotateX(0); }
+.logo-card img { width: 150%; max-width: none; margin: -24% 0 0 -26%; mix-blend-mode: multiply; }
+
+/* ---------- Scrolling text band ---------- */
+.marquee { overflow: hidden; background: var(--wine); color: var(--cream); border-block: 3px solid var(--ink); }
+.marquee-track { display: flex; align-items: center; gap: 36px; width: max-content; padding: 16px 0; animation: scroll 38s linear infinite; }
+.marquee span { font-family: var(--display); font-stretch: 125%; font-weight: 900; font-size: 1.5rem; white-space: nowrap; }
+.marquee i { flex: none; width: 14px; height: 14px; background: var(--cream); transform: rotate(45deg); }
+@keyframes scroll { to { transform: translateX(-50%); } }
+
+/* ---------- "The collection" section ---------- */
+.section-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
+.section-head h2 { font-size: clamp(2.2rem, 5vw, 4rem); }
+.section-head p { max-width: 38ch; color: var(--char); }
+.fig-link { display: block; height: 100%; }    /* link around the card image */
+
+/* ---------- Home on phones / tablets ---------- */
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; min-height: 0; padding: 6vh 0 8vh; }
+  .hero-visual { max-width: 420px; padding-right: 22px; }
+  .section { padding-top: 80px; }
+  .section.section-dark { padding-top: 80px; }   /* dark strip at the bottom of the page */
+}
+
+/* Turn off the intro + marquee for users who prefer no motion */
+@media (prefers-reduced-motion: reduce) {
+  .intro { display: none; }
+  .marquee-track { animation: none; }
+}
+
+/* =====================================================================
+   [4] PRODUCTS  (products.html)
+   The product cards and the grid are defined here. Home and Categories reuse them.
+   ===================================================================== */
+
+/* ---------- Product cards + grid (Products page; the Home and Category pages use them too) ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 34px;
+  margin-top: 44px;
+  perspective: 1200px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border: var(--border);
+  border-radius: 24px;
+  transform-style: preserve-3d;
+  transform: rotateX(2deg) rotateY(-3deg);
+  box-shadow:
+    0 2px 4px rgba(10, 10, 10, .12),
+    0 14px 24px rgba(10, 10, 10, .16),
+    0 34px 60px rgba(10, 10, 10, .18),
+    10px 12px 0 -2px var(--bone);
+  transition: transform .7s var(--ease), box-shadow .7s var(--ease);
+}
+.card:hover {
+  transform: rotateX(-4deg) rotateY(-9deg) translateZ(34px);
+  box-shadow:
+    0 4px 8px rgba(10, 10, 10, .14),
+    0 26px 40px rgba(10, 10, 10, .22),
+    0 56px 90px rgba(74, 10, 18, .28),
+    16px 20px 0 -2px var(--wine);
+}
+.card:target { outline: 3px solid var(--wine); outline-offset: 6px; }   /* card you came to from a link */
+
+/* Card image */
+.card figure {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--bone);
+  border-bottom: var(--border);
+  border-radius: 22px 22px 0 0;
+  transform: translateZ(8px);
+  transition: transform .7s var(--ease);
+}
+.card:hover figure { transform: translateZ(16px); }
+.card figure img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Card text */
+.card-body { display: grid; gap: 8px; padding: 20px 22px 22px; transform: translateZ(6px); }
+.card h3 { font-size: 1.45rem; }
+.spec { font-size: .95rem; color: var(--char); }
+
+/* Color dots */
+.swatches { display: flex; gap: 8px; margin: 4px 0 6px; }
+.sw { width: 20px; height: 20px; border: var(--border); border-radius: 50%; }
+
+/* Price + button row */
+.buy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 2px dashed var(--bone);
+  transform: translateZ(10px);
+}
+.price { font-family: var(--display); font-stretch: 112%; font-weight: 800; font-size: 1.15rem; }
+
+/* Grid: 2 columns on tablet, 1 on phone */
+@media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+
+/* Category tabs (also used on the Category pages) */
+.cat-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+.cat-tabs a {
+  padding: 9px 18px;
+  border: var(--border);
+  border-radius: 999px;
+  font-size: .88rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: background .2s, color .2s;
+}
+.cat-tabs a:hover,
+.cat-tabs a[aria-current="page"] { background: var(--ink); color: var(--cream); }
+
+.card-link { display: block; height: 100%; }   /* link around the card image */
+
+/* "More drops on the way" burgundy card (also used on the home page) */
+.card-note {
+  align-items: flex-start;
+  justify-content: center;
+  gap: 16px;
+  padding: 34px 28px;
+  background: var(--wine);
+  color: var(--cream);
+  border-color: var(--wine);
+}
+.card-note:hover {
+  box-shadow:
+    0 4px 8px rgba(10, 10, 10, .14),
+    0 26px 40px rgba(10, 10, 10, .22),
+    0 56px 90px rgba(10, 10, 10, .4),
+    16px 20px 0 -2px var(--ink);
+}
+.card-note img { width: 120px; background: var(--cream); border-radius: 16px; transform: translateZ(30px); }
+.card-note h3 { font-size: 1.9rem; }
+.card-note p { opacity: .9; }
+
+/* =====================================================================
+   [5] CATEGORIES  (tracksuits, hoodies, jackets, pants, caps .html)
+   Smaller, flat cards + color switching with no JavaScript.
+   ===================================================================== */
+
+/* ---------- Grid: auto-fits as many small cards as the screen allows ---------- */
+.grid-2,
+.grid-1 {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 270px));
+  justify-content: center;
+  gap: 28px;
+  margin-top: 0;
+}
+
+/* ---------- Smaller, flat cards ---------- */
+.grid-2 .card,
+.grid-1 .card {
+  border-radius: 18px;
+  transform: none;
+  box-shadow:
+    0 2px 4px rgba(10, 10, 10, .12),
+    0 10px 18px rgba(10, 10, 10, .14),
+    6px 8px 0 -2px var(--bone);
+}
+.grid-2 .card:hover,
+.grid-1 .card:hover { transform: translateY(-6px); }
+
+.grid-2 .card figure,
+.grid-1 .card figure { border-radius: 16px 16px 0 0; }
+.grid-2 .card-body,
+.grid-1 .card-body { gap: 6px; padding: 14px 16px 16px; }
+.grid-2 .card h3,
+.grid-1 .card h3 { font-size: 1.1rem; }
+.grid-2 .spec,
+.grid-1 .spec { font-size: .82rem; }
+.grid-2 .cname,
+.grid-1 .cname { font-size: .78rem; }
+.grid-2 .sw-lab .sw,
+.grid-1 .sw-lab .sw { width: 18px; height: 18px; }
+.grid-2 .price,
+.grid-1 .price { font-size: .95rem; }
+.grid-2 .btn-sm,
+.grid-1 .btn-sm { padding: 8px 14px; font-size: .78rem; }
+.grid-2 .buy,
+.grid-1 .buy { padding-top: 10px; }
+
+/* ---------- Color picker (radio buttons + color dots) ---------- */
+.pcard { position: relative; }
+
+/* All photos sit on top of each other; only the chosen one is visible */
+.pcard figure img { position: absolute; inset: 0; opacity: 0; transition: opacity .35s ease; }
+
+/* Color dot (clickable) */
+.sw-lab {
+  display: inline-block;
+  padding: 3px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  line-height: 0;
+  cursor: pointer;
+  transition: border-color .2s, transform .2s;
+}
+.sw-lab:hover { transform: scale(1.12); }
+.sw-lab .sw { display: block; width: 24px; height: 24px; }
+
+/* Color name under the dots (only the chosen one is visible) */
+.cname { font-size: .9rem; font-weight: 700; color: var(--char); }
+.cname span { display: none; }
+
+/* How it works: the Nth radio button controls the Nth photo, Nth dot and Nth name.
+   (Supports up to 4 colors per product.) */
+
+/* show the chosen photo */
+.pcard input:nth-of-type(1):checked ~ figure img:nth-of-type(1),
+.pcard input:nth-of-type(2):checked ~ figure img:nth-of-type(2),
+.pcard input:nth-of-type(3):checked ~ figure img:nth-of-type(3),
+.pcard input:nth-of-type(4):checked ~ figure img:nth-of-type(4) { opacity: 1; }
+
+/* ring around the chosen dot */
+.pcard input:nth-of-type(1):checked ~ .card-body .sw-lab:nth-of-type(1),
+.pcard input:nth-of-type(2):checked ~ .card-body .sw-lab:nth-of-type(2),
+.pcard input:nth-of-type(3):checked ~ .card-body .sw-lab:nth-of-type(3),
+.pcard input:nth-of-type(4):checked ~ .card-body .sw-lab:nth-of-type(4) { border-color: var(--ink); }
+
+/* keyboard focus ring on the dot */
+.pcard input:nth-of-type(1):focus-visible ~ .card-body .sw-lab:nth-of-type(1),
+.pcard input:nth-of-type(2):focus-visible ~ .card-body .sw-lab:nth-of-type(2),
+.pcard input:nth-of-type(3):focus-visible ~ .card-body .sw-lab:nth-of-type(3),
+.pcard input:nth-of-type(4):focus-visible ~ .card-body .sw-lab:nth-of-type(4) { outline: 3px solid var(--wine); outline-offset: 2px; }
+
+/* show the chosen color name */
+.pcard input:nth-of-type(1):checked ~ .card-body .cname span:nth-of-type(1),
+.pcard input:nth-of-type(2):checked ~ .card-body .cname span:nth-of-type(2),
+.pcard input:nth-of-type(3):checked ~ .card-body .cname span:nth-of-type(3),
+.pcard input:nth-of-type(4):checked ~ .card-body .cname span:nth-of-type(4) { display: inline; }
+
+/* =====================================================================
+   [6] ABOUT  (about.html)
+   The same dark strip is also used at the bottom of the Home page.
+   ===================================================================== */
+
+.section-dark {
+  width: 100%;
+  max-width: none;
+  margin-top: 90px;
+  padding: 0;
+  background: var(--ink);
+  color: var(--cream);
+  border-block: 3px solid var(--wine);
+}
+.about {
+  width: var(--page);
+  margin: 0 auto;
+  padding: 100px 0;
+  display: grid;
+  grid-template-columns: 1.1fr .9fr;
+  align-items: start;
+  gap: 6vw;
+}
+.about-text h2 { margin-bottom: 28px; font-size: clamp(2.2rem, 5vw, 4rem); }
+.about-text p { max-width: 54ch; margin-bottom: 18px; color: var(--text-on-dark); }
+
+/* List of values (Lightweight fabric, Breathable design ...) */
+.values { display: grid; gap: 0; border-top: 2px solid var(--cream); }
+.values li { display: flex; flex-direction: column; gap: 2px; padding: 20px 0; border-bottom: 2px dashed var(--line-dark); }
+.values strong { font-family: var(--display); font-stretch: 112%; font-weight: 800; font-size: 1.3rem; }
+.values li:nth-child(even) strong { color: var(--sand); }
+.values span { color: var(--muted-on-dark); }
+
+@media (max-width: 900px) {
+  .about { grid-template-columns: 1fr; }
+}
+
+/* =====================================================================
+   [7] CONTACT  (contact.html)
+   ===================================================================== */
+
+/* ---------- Form fields (also used by the Cart page) ---------- */
+.form { display: grid; gap: 8px; }
+.form label { margin-top: 10px; font-size: .9rem; font-weight: 700; }
+.form input,
+.form textarea {
+  width: 100%;
+  padding: 14px 16px;
+  background: var(--card);
+  color: var(--ink);
+  border: var(--border);
+  border-radius: 0;
+  font: 500 1rem var(--body);
+}
+.form input:focus,
+.form textarea:focus { outline: none; border-color: var(--wine); box-shadow: 6px 6px 0 var(--wine); }
+.form .btn { justify-self: start; margin-top: 18px; }
+
+.contact { display: grid; grid-template-columns: 1.2fr .8fr; gap: 6vw; margin-top: 44px; }
+
+.contact-info { display: grid; gap: 0; align-self: start; border-top: var(--border); }
+.contact-info li { display: grid; gap: 2px; padding: 20px 0; border-bottom: 2px dashed var(--bone); }
+.contact-info strong { font-family: var(--display); font-stretch: 112%; font-weight: 800; font-size: 1.15rem; }
+.contact-info a { font-weight: 700; color: var(--wine); text-decoration: none; word-break: break-all; }
+.contact-info a:hover { text-decoration: underline; }
+
+@media (max-width: 900px) {
+  .contact { grid-template-columns: 1fr; }
+}
+
+/* =====================================================================
+   [8] CART  (cart.html)
+   ===================================================================== */
+
+.cart-list { display: grid; gap: 16px; }
+
+/* One product row: tick | image | name | color | size | qty */
+.cart-row {
+  display: grid;
+  grid-template-columns: auto 84px 1fr minmax(150px, 180px) minmax(90px, 110px) minmax(80px, 100px);
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  background: var(--card);
+  border: var(--border);
+  border-radius: 18px;
+}
+.cart-row:target { background: var(--bone); outline: 3px solid var(--wine); outline-offset: 4px; }  /* row you came to from "Add to cart" */
+.cart-row img { width: 84px; height: 84px; object-fit: cover; border: var(--border); border-radius: 12px; }
+.cart-info h3 { font-size: 1.15rem; }
+
+/* Color / Size / Qty fields */
+.cart-row label { display: grid; gap: 4px; font-size: .8rem; font-weight: 800; }
+.cart-row select,
+.cart-row input[type="number"] {
+  width: 100%;
+  padding: 9px 10px;
+  background: var(--cream);
+  border: var(--border);
+  border-radius: 8px;
+  font: 600 .95rem var(--body);
+}
+
+/* Custom checkbox (the square tick on the left) */
+.cart-row .pick { display: block; position: relative; width: 30px; height: 30px; cursor: pointer; }
+.pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.pick .tick { position: absolute; inset: 0; background: var(--cream); border: var(--border); border-radius: 8px; }
+.pick input:checked + .tick { background: var(--ink); }
+.pick input:checked + .tick::after {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 3px;
+  width: 8px;
+  height: 15px;
+  border: solid var(--cream);
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+.pick input:focus-visible + .tick { outline: 3px solid var(--wine); outline-offset: 3px; }
+
+/* Delivery details box */
+.cart-details { max-width: 560px; margin-top: 44px; }
+.cart-details h2 { margin-bottom: 8px; font-size: 1.8rem; }
+
+/* Cart on phones / tablets: the row becomes 3 columns, fields go underneath */
+@media (max-width: 900px) {
+  .cart-row { grid-template-columns: auto 72px 1fr; }
+  .cart-row > label:not(.pick) { grid-column: span 3; }
+  .cart-row img { width: 72px; height: 72px; }
+}
+
